@@ -8,6 +8,7 @@
  *   MAIL_FROM       送信元  例: NOABOX町田 <yoyaku@mail.noabox.jp>
  *   SHOP_MAIL       予約通知を受け取る店舗のアドレス
  *   SITE_URL        予約ページのURL  例: https://yoyaku.noabox.jp
+ *   CALENDAR_TOKEN  Googleカレンダー連携の合言葉（使う場合だけ・シークレット）
  */
 
 /* ---------- 共通 ---------- */
@@ -193,6 +194,17 @@ const PUBLIC = {
     if (!await insert(db, b)) throw new Err(TAKEN, 409);
     ctx.waitUntil(notify(ctx.env, db, b, 'created'));
     return { booking: pub(b), mail: mailReady(ctx.env) };
+  },
+  /* Googleカレンダー連携。合言葉を持つ相手にだけ返す。電話番号とメールは渡さない */
+  'GET calendar': async ctx => {
+    const { env } = ctx, key = env.CALENDAR_TOKEN || '';
+    if (key.length < 32) throw new Err('カレンダー連携は未設定です。', 503);
+    if (await sha('c|' + (ctx.request.headers.get('authorization') || '')) !== await sha('c|Bearer ' + key)) { await limit(ctx, 'cal', 20, 15); throw new Err('合言葉が違います。', 401); }
+    const t = today(), end = addDays(t, 366);
+    const r = await env.DB.prepare(`SELECT b.id,b.date,b.s,b.h,b.name,b.num,b.note,b.memo,b.src,b.st,b.room,r.name rn FROM bookings b JOIN rooms r ON r.id=b.room WHERE b.date>=? AND b.date<? AND b.st<>'cancelled' ORDER BY b.date,b.s,b.room`).bind(t, end).all();
+    return { from: startMs(t, 0), to: startMs(end, 0), list: r.results.map(b => ({ id: b.id, room: b.room, start: startMs(b.date, b.s), end: startMs(b.date, b.s + b.h * 60), block: b.src === 'block',
+      title: b.src === 'block' ? `【利用停止】${b.rn}` : `${b.st === 'booked' ? '' : `【${ST[b.st]}】`}${b.rn} ${b.name}様`,
+      text: b.src === 'block' ? b.memo : `予約番号：${b.id}\n利用時間：${b.h}時間\n人数：${b.num}人\n受付：${SRC[b.src]}${b.note ? `\n要望：${b.note}` : ''}${b.memo ? `\n店舗メモ：${b.memo}` : ''}` })) };
   },
   'POST lookup': async (ctx, d) => ({ booking: pub(await own(ctx, d)) }),
   'POST change': async (ctx, d) => {

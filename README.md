@@ -55,6 +55,10 @@ Settings の Variables and Secrets に、Production 用として登録します�
 
 順番が逆だと、エラー（522）になります。
 
+### 7. Googleカレンダーで見る（使う場合だけ）
+`google-calendar/カレンダー連携.gs` を Google Apps Script に貼り付けて使います。
+手順は、そのファイルの先頭にあります。Cloudflareには `CALENDAR_TOKEN`（Secret）を登録します。
+
 ## 公開前の確認
 - [ ] 料金、営業時間、年末年始などの休業日を「設定」で確認した
 - [ ] `public/privacy.html` の内容を会社で確認した
@@ -69,5 +73,3 @@ Settings の Variables and Secrets に、Production 用として登録します�
 - スタッフが辞めたら `ADMIN_PASSWORD` を変えて再デプロイします。全員がログアウトされます。
 - 前日18時のリマインドは、予約の時点で30日以内に送るものだけ設定されます。
 - メールの送信に失敗した予約は、予約表の上に表示されます。
-再デプロイ
-再
