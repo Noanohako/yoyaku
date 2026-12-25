@@ -1,5 +1,8 @@
 import { $, esc, WD, today, add, wd, startMs, hm, yen, jd, when, btn, toast, api } from '/lib.js';
 let C, busy = [];
+/* 部屋の写真。差し替えるときは public/img の同じ名前のファイルを置き換える */
+const PHOTO = { r3: ['room3', 'モニターとゲーミングPCが3席並ぶ3人用個室'], r5: ['room5', 'モニターとゲーミングPCが5席並ぶ5人用個室'] };
+const photo = (id, sizes, alt = true) => PHOTO[id] ? `<img src="/img/${PHOTO[id][0]}.webp" srcset="/img/${PHOTO[id][0]}-600.webp 600w, /img/${PHOTO[id][0]}.webp 1200w" sizes="${sizes}" width="1200" height="800" alt="${alt ? PHOTO[id][1] : ''}">` : '';
 const U = { room: '', h: 3, date: today(), s: null, f: {}, look: {}, found: null, lerr: '', move: null, done: null, err: '', ask: false, wait: false };
 const newReq = () => [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('');
 let req = newReq();
@@ -15,18 +18,18 @@ function why(date, s, h) {
 async function load() { busy = (await api('busy?room=' + encodeURIComponent(U.room))).busy; }
 
 function view() {
-  if (U.done) { const b = U.done; return `<section class="sum"><h2>${b.moved ? '日時を変更しました' : '予約が完了しました'}</h2><p>予約番号 <strong>${esc(b.id)}</strong></p><p>${esc(room(b.room).name)}・${b.h}時間<br>${when(b)}<br>${yen(b.price)}（店頭払い）</p><p class="sub">変更やキャンセルには、予約番号と電話番号が必要です。${b.mail ? '<span class="nb">確認メールもお送りします。</span>' : '<span class="nb">この画面を保存してください。</span>'}</p><div class="row">${btn('restart', '続けて予約する', '', 'go')}${btn('see', 'この予約を変更・キャンセルする')}</div></section>`; }
+  if (U.done) { const b = U.done; return `<section class="sum done ${b.room}">${photo(b.room, '(max-width:1080px) 100vw, 1000px', false)}<h2>${b.moved ? '日時を変更しました' : '予約が完了しました'}</h2><p>予約番号 <strong>${esc(b.id)}</strong></p><p>${esc(room(b.room).name)}・${b.h}時間<br>${when(b)}<br>${yen(b.price)}（店頭払い）</p><p class="sub">変更やキャンセルには、予約番号と電話番号が必要です。${b.mail ? '<span class="nb">確認メールもお送りします。</span>' : '<span class="nb">この画面を保存してください。</span>'}</p><div class="row">${btn('restart', '続けて予約する', '', 'go')}${btn('see', 'この予約を変更・キャンセルする')}</div></section>`; }
   const r = room(U.room), mv = U.move, days = Array.from({ length: C.days }, (_, i) => add(today(), i));
   let sl = '';
   if (C.closed.includes(U.date)) sl = '<p>この日は休業日です。別の日を選んでください。</p>';
   else if (r) {
     const [o, c] = C.hours[wd(U.date)]; let n = 0;
-    for (let s = Math.ceil(o / 30) * 30; s + U.h * 60 <= c; s += 30) { const w = why(U.date, s, U.h); if (!w) n++; sl += `<button type="button" class="slot" data-a="slot" data-v="${s}" ${w ? 'disabled' : ''} aria-pressed="${U.s === s}">${hm(s)}<small>${w || '空き'}</small></button>`; }
+    for (let s = Math.ceil(o / 30) * 30; s + U.h * 60 <= c; s += 30) { const w = why(U.date, s, U.h); if (w === '受付終了') continue; if (!w) n++; sl += `<button type="button" class="slot" data-a="slot" data-v="${s}" ${w ? 'disabled' : ''} aria-pressed="${U.s === s}">${hm(s)}<small>${w || '空き'}</small></button>`; }
     sl = (n ? '' : '<p>この日の空きはありません。別の日か利用時間を選んでください。</p>') + `<div class="slots">${sl}</div>`;
   }
   const noRoom = !C.rooms.some(x => x.online);
   return `${mv ? `<section class="sum"><h2>日時の変更</h2><p>今の予約：${esc(r.name)}・${mv.h}時間 <span class="nb">${when(mv)}</span></p><div>${btn('stopmove', '変更をやめる')}</div></section>` : noRoom ? '<section class="sum"><p>現在、ネット予約の受付を止めています。お電話でお問い合わせください。</p></section>' : `
-  <section><h2>部屋を選ぶ</h2><div class="rooms">${C.rooms.map(x => `<button type="button" class="room ${x.id}" data-a="room" data-v="${x.id}" aria-pressed="${x.id === U.room}" ${x.online ? '' : 'disabled'}><span class="pcs" aria-hidden="true">${'<i></i>'.repeat(x.cap)}</span><span><b>${esc(x.name)}</b><small>${x.online ? `${esc(x.spec)}搭載PC ${x.cap}台` : 'ネット受付を停止中'}</small></span></button>`).join('')}</div></section>
+  <section><h2>部屋を選ぶ</h2><div class="rooms">${C.rooms.map(x => `<button type="button" class="room ${x.id}" data-a="room" data-v="${x.id}" aria-pressed="${x.id === U.room}" ${x.online ? '' : 'disabled'}>${photo(x.id, '(max-width:700px) 50vw, 520px')}<span class="cap"><b>${esc(x.name)}</b><small>${x.online ? `${esc(x.spec)}搭載PC <span class="nb">${x.cap}台</span>` : 'ネット受付を停止中'}</small><small class="from">${yen(Math.min(...C.menus.filter(m => m.room === x.id).map(m => m.price)))}〜</small></span></button>`).join('')}</div></section>
   <section class="${r.id}"><h2>利用時間</h2><div class="opts">${C.menus.filter(m => m.room === r.id).map(m => `<button type="button" class="opt" data-a="len" data-v="${m.h}" aria-pressed="${m.h === U.h}">${m.h}時間<b>${yen(m.price)}</b></button>`).join('')}</div></section>`}
   ${mv || !noRoom ? `<section class="${r.id}"><h2>${jd(U.date)}</h2><div class="days" id="days">${days.map(d => `<button type="button" class="day" data-a="date" data-v="${d}" aria-pressed="${d === U.date}" aria-label="${jd(d)}"><small>${+d.slice(5, 7)}月</small><b>${+d.slice(8)}</b><small>${C.closed.includes(d) ? '休業' : WD[wd(d)]}</small></button>`).join('')}</div>${sl}<p class="sub">ネット受付は、開始時刻の${C.lead}時間前までです。</p></section>` : ''}
   ${U.err ? `<p class="err" role="alert">${esc(U.err)}</p>` : ''}

@@ -57,3 +57,22 @@ dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:m
 .login{max-width:400px;margin:10vh auto;padding:0 16px;display:grid;gap:18px}
 footer{border-top:1px solid var(--line);padding:20px max(16px,4vw);font-size:14px;color:var(--sub);text-align:center}a{color:inherit}
 .doc{max-width:720px}.doc h2{margin-top:12px}.doc main{gap:12px}
+
+/* ---------- お客様画面（店内の黒・水色・黄色） ---------- */
+.shop{color-scheme:dark;--bg:#07090b;--ink:#f4f7f8;--sub:#a7b1b7;--line:#2b3338;--soft:#12171a;--r5:#27dfee;--r3:#ffb928;--on:#07090b;--bad:#ff9a9e}
+.shop button.go{background:var(--ink);color:var(--bg)}.shop input,.shop select,.shop textarea{background:#0d1113;border-color:#5b666d}.shop input[type=checkbox]{accent-color:var(--r5)}
+.hero{position:relative;display:grid;align-items:end;min-height:clamp(300px,46vh,460px);overflow:hidden}
+.hero .bgp{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 38%}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 20%,#07090bcc 68%,#07090b)}
+.hero .in{position:relative;z-index:1;width:100%;max-width:1080px;margin:auto auto 0;padding:24px max(16px,4vw) 8px}
+.hero .logo{display:block;width:min(300px,68vw);height:auto;margin-bottom:14px}.hero h1{font-size:clamp(26px,5vw,38px);font-weight:900;line-height:1.2}.hero p{margin-top:6px}
+.shop .rooms{grid-template-columns:1fr 1fr;gap:14px}
+.shop .room{position:relative;padding:0;gap:0;overflow:hidden;min-height:0;align-content:start;background:var(--soft);color:var(--ink);opacity:1;border:3px solid var(--line)}
+.shop .room img{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;opacity:.88}
+.shop .room[aria-pressed=true]{border-color:var(--c)}.shop .room[aria-pressed=true] img{opacity:1}
+.shop .room[aria-pressed=true]::after{content:"選択中";position:absolute;top:0;right:0;background:var(--c);color:var(--on);font-size:14px;padding:4px 12px;border-bottom-left-radius:10px}
+.shop .room:disabled{opacity:.45}.cap{display:grid;gap:4px;padding:14px 16px 16px}.shop .room b{font-size:22px}.shop .room .cap small{color:var(--sub);line-height:1.4}.shop .room .cap .from{color:var(--c);font-size:18px;font-weight:900}
+.shop .slot:not(:disabled) small{color:var(--c)}.shop .slot[aria-pressed=true] small{color:inherit}
+.shop .sum{border:1px solid var(--line)}.done{display:grid;gap:12px;overflow:hidden}.done img{display:block;width:calc(100% + 36px);margin:-18px -18px 0;height:clamp(150px,30vh,280px);object-fit:cover;object-position:50% 62%}
+.shop footer{display:grid;gap:10px;padding-block:28px}.links{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center}
+@media(max-width:520px){.shop .rooms{gap:10px}.cap{padding:10px 12px 12px}.shop .room b{font-size:18px}.shop .room[aria-pressed=true]::after{font-size:13px;padding:2px 8px}}
